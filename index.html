@@ -814,8 +814,8 @@
 			<div style="text-align:right;margin-bottom:12px"><span class="sent-counter" id="sentCounter">📋 已送出 0 隻寵物</span></div>
 			<div class="label">甲方姓名（飼主）<span style="color:var(--danger);">*</span></div>
 			<input id="ownerName" class="input required-field" placeholder="請輸入飼主姓名" data-label="甲方姓名">
-			<div class="label">身分證字號 / 居留證號<span style="color:var(--danger);">*</span></div>
-			<input id="ownerIdNo" class="input required-field" placeholder="請輸入身分證字號或居留證號" data-label="身分證字號">
+			<div class="label">身分證字號 / 居留證號 <span style="color:var(--muted);font-weight:700;font-size:14px">（選填）</span></div>
+<input id="ownerIdNo" class="input" placeholder="請輸入身分證字號或居留證號（沒有可不填）" data-label="身分證字號">
 			<div style="font-size:12px;color:var(--muted);margin-top:4px">※ 本國人請填身分證字號，外國人請填居留證號</div>
 			<div class="label">聯絡電話<span style="color:var(--danger);">*</span></div>
 			<input id="ownerPhone" class="input required-field" inputmode="tel" placeholder="例：0912345678 或 07-1234567" data-label="聯絡電話">
@@ -1469,8 +1469,11 @@
           finalVetPhone = vetMode === "乙方指定" ? STORE_VET.phone : String(vetPhone?.value || "").trim(),
           finalVetAddress = vetMode === "乙方指定" ? STORE_VET.address : String(vetAddress?.value || "").trim(); 
     const ownerNameVal = requireValue(ownerName, "甲方姓名"); if (!ownerNameVal) return; 
-    const ownerIdNoVal = requireValue(ownerIdNo, "身分證字號/居留證號"); if (!ownerIdNoVal) return; 
-    if (!validateIdNumber(ownerIdNoVal)) { setError("身分證字號/居留證號格式不正確", ownerIdNo); return resetSubmit() } 
+    const ownerIdNoVal = String(ownerIdNo?.value || "").trim();
+if (ownerIdNoVal !== "" && !validateIdNumber(ownerIdNoVal)) {
+  setError("身分證字號/居留證號格式不正確", ownerIdNo);
+  return resetSubmit();
+} 
     const ownerPhoneVal = requireValue(ownerPhone, "聯絡電話"); if (!ownerPhoneVal) return; 
     if (!validatePhone(ownerPhoneVal)) { setError("聯絡電話格式不正確（範例：0912345678 或 07-1234567）", ownerPhone); return resetSubmit() } 
     const ownerAddressVal = requireValue(ownerAddress, "通訊地址"); if (!ownerAddressVal) return; 
@@ -1528,7 +1531,7 @@ if (ownerEmailVal !== "") {
     const signDateVal = requireValue(signDate, "簽署日期"); if (!signDateVal) return; 
     const petBirthdayVal = String(petBirthday?.value || "").trim(); 
     if (petBirthdayVal !== "" && !/^\d{4}\/\d{2}\/\d{2}$/.test(petBirthdayVal)) { setError("寵物生日格式不正確，請使用 YYYY/MM/DD 格式或不填", petBirthday); return resetSubmit() } 
-    const data = { ownerName: ownerNameVal, ownerPhone: ownerPhoneVal, ownerAddress: ownerAddressVal, emergencyName: emergencyNameVal, emergencyPhone: emergencyPhoneVal, ownerEmail: ownerEmailVal, ownerIdNo: ownerIdNoVal, isOwnerSelf, ownerRelation: isOwnerSelf === "否" ? String(ownerRelation?.value || "").trim() : "", petName: petNameVal, petBreed: petBreedVal, petSex: getRadio("petSex") || "男生", petType: getRadio("petType") || "犬", petAge: petAgeDisplay, petBirthday: petBirthdayVal || "未提供", petWeight: petWeightVal, petTemperament, petTemperamentNote: String(petTemperamentNote?.value || "").trim(), chipHas, chipNo: chipHas === "有" ? String(chipNo?.value || "").trim() : "", neuterStatus, medicalHistory, otherInjuryNote, bodyChecks, vetMode, vetName: finalVetName, vetPhone: finalVetPhone, vetAddress: finalVetAddress, signDate: signDateVal, serviceWash, serviceWashOther: svcWashOtherDetail, serviceGroom, serviceExtra, serviceSingle, serviceOther: serviceOtherDetail, paymentDetails, payDate: String(payDate?.value || "").trim(), payTotal: payTotalText ? payTotalText.textContent : "$0", submittedAt: new Date().toISOString() };
+    const data = { ownerName: ownerNameVal, ownerPhone: ownerPhoneVal, ownerAddress: ownerAddressVal, emergencyName: emergencyNameVal, emergencyPhone: emergencyPhoneVal, ownerEmail: ownerEmailVal, ownerIdNo: ownerIdNoVal || "未提供", isOwnerSelf, ownerRelation: isOwnerSelf === "否" ? String(ownerRelation?.value || "").trim() : "", petName: petNameVal, petBreed: petBreedVal, petSex: getRadio("petSex") || "男生", petType: getRadio("petType") || "犬", petAge: petAgeDisplay, petBirthday: petBirthdayVal || "未提供", petWeight: petWeightVal, petTemperament, petTemperamentNote: String(petTemperamentNote?.value || "").trim(), chipHas, chipNo: chipHas === "有" ? String(chipNo?.value || "").trim() : "", neuterStatus, medicalHistory, otherInjuryNote, bodyChecks, vetMode, vetName: finalVetName, vetPhone: finalVetPhone, vetAddress: finalVetAddress, signDate: signDateVal, serviceWash, serviceWashOther: svcWashOtherDetail, serviceGroom, serviceExtra, serviceSingle, serviceOther: serviceOtherDetail, paymentDetails, payDate: String(payDate?.value || "").trim(), payTotal: payTotalText ? payTotalText.textContent : "$0", submittedAt: new Date().toISOString() };
     setStep("📤 正在上傳資料到系統..."); 
     const contractTextValue = document.getElementById("contractText")?.textContent || ""; 
     const textMsg = `【犬貓美容契約簽署資料】\n甲方：${data.ownerName}\n電話：${data.ownerPhone}\n寵物：${data.petName}（${data.petBreed}）\n簽署日期：${data.signDate}`; 
