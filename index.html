@@ -1158,7 +1158,7 @@
 		</div>
 	</div>
 	<script>
-		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyBTegHgb5K5ojCsCkx1ilNvmGVqK_DDcyZJRPXQeZVYPYCnla5S_hBpLPHTr9FkQjA_g/exec";
+		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNbIoDHl-MN-6-eqNpC-8NYhIKKayFLAzRrmsiMXa-_1nOAdjl5DthB6ZGBFQXOVTz7A/exec";
 		const STORE_VET = { name: "臻愛一生寵物綜合醫療動物醫院", phone: "07-3430017", address: "高雄市左營區華夏路1062號" };
 		let signatureDataUrl = "",
 			isSubmitting = false,
@@ -1174,10 +1174,14 @@
 			i.classList.add('show');
 			setTimeout(() => i.classList.remove('show'), 1000) }
 
+		// 不寫入本機暫存的敏感欄位（身分證、地址、Email、緊急電話、簽名）
+		const SENSITIVE_IDS = ['ownerIdNo', 'ownerAddress', 'ownerEmail', 'ownerEmailConfirm', 'emergencyPhone', 'emergencyName'];
 		function saveFormToLocal() { const fd = {};
-			document.querySelectorAll('input,textarea,select').forEach(el => { if (el.type === 'checkbox') fd[el.id] = el.checked;
+			document.querySelectorAll('input,textarea,select').forEach(el => {
+				if (SENSITIVE_IDS.indexOf(el.id) !== -1) return;
+				if (el.type === 'checkbox') fd[el.id] = el.checked;
 				else if (el.type === 'radio') { if (el.checked) fd[el.name] = el.value } else fd[el.id] = el.value });
-			fd.signatureDataUrl = signatureDataUrl;
+			fd.__noSensitive = true;
 			fd.agreeChecked = document.getElementById('agree')?.checked || false;
 			fd.submittedCount = submittedCount;
 			fd.hasReadContract = hasReadContract;
