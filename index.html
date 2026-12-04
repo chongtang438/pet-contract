@@ -802,12 +802,8 @@
 				</div>
 			</div>
 			<div class="checkRow">
-				<input id="reviewAgreed" type="checkbox">
-				<label for="reviewAgreed">本人已於簽署前取得本契約全文並完成審閱（依契約第一條，審閱期至少一日）</label>
-			</div>
-			<div class="checkRow">
 				<input id="agree" type="checkbox">
-				<label for="agree">我已完整閱讀並同意上述契約內容，並了解本契約適用於本人日後於本店之所有美容服務</label>
+				<label for="agree">本人已於簽署前取得契約全文並完成審閱，同意上述契約內容（本契約適用於本人日後於本店之所有美容服務）</label>
 			</div>
 			<div id="contractHint" class="contract-hint">📜 請將契約內容滾動到底部，即可勾選同意</div>
 			<details class="privacy-note" style="margin-top:10px; border:1px solid #E6D5C3; border-radius:12px; padding:10px 12px; background:#FDF8F2;">
@@ -1273,7 +1269,7 @@
 
 		function setupContractScrollLock() {
 			const card = document.querySelector('.contractScrollCard');
-			const cbs = [document.getElementById('agree'), document.getElementById('reviewAgreed')].filter(Boolean);
+			const cbs = [document.getElementById('agree')].filter(Boolean);
 			const hint = document.getElementById('contractHint');
 			if (!card || !cbs.length) return;
 			const setState = (on) => {
@@ -1580,8 +1576,6 @@
   } 
   
   try { 
-    const review = document.getElementById("reviewAgreed");
-    if (!review || !review.checked) { setError("請先勾選「已完成契約審閱」", review); return }
 
     // ===== 格式驗證 =====
     const __phoneEl = document.getElementById('ownerPhone');
