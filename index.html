@@ -637,6 +637,9 @@
 		.contract-hint.success {
 			color: #5A9B7A
 		}
+	
+		/* 不使用消費金額：服務項目只勾選，不填金額 */
+		.serviceAmountWrap, #serviceOtherAmount, #paymentSection { display: none !important; }
 	</style>
 </head>
 
@@ -805,7 +808,7 @@
 				<summary style="cursor:pointer; font-size:13px; font-weight:700; color:#6B4F4F;">🔒 個人資料蒐集、處理及利用告知（點開詳閱）</summary>
 				<div style="font-size:13px; line-height:1.7; color:#5A4040; margin-top:8px;">
 					<b>一、蒐集者</b>：寵湯寵物澡堂（統一編號 92117843，高雄市左營區重信路438號）。<br>
-					<b>二、蒐集目的</b>：寵物美容／住宿服務契約之訂定、履行、聯絡、醫療緊急處理及帳務管理（代號 090 消費者保護、040 行銷、063 非公務機關依法定義務）。<br>
+					<b>二、蒐集目的</b>：寵物美容服務契約之訂定、履行、聯絡、醫療緊急處理及帳務管理（代號 090 消費者保護、040 行銷、063 非公務機關依法定義務）。<br>
 					<b>三、蒐集之資料類別</b>：姓名、身分證字號、電話、地址、Email、緊急聯絡人、寵物資料、健康狀況、簽名影像。<br>
 					<b>四、利用期間、地區、對象及方式</b>：自填寫日起至契約履行完畢後 5 年內，於中華民國境內，由本店及提供系統服務之雲端業者（Google Workspace／Apps Script）以電子方式處理及利用，不用於與前述目的無關之用途。<br>
 					<b>五、您的權利</b>：得依個人資料保護法第 3 條，向本店請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用或刪除。聯絡方式：電話 07-0000000（或現場洽詢）。<br>
@@ -1093,6 +1096,13 @@
 			<input id="serviceOtherNote" class="input" placeholder="請填寫其他服務內容">
 			<div style="margin-top:8px"><input id="serviceOtherAmount" class="input js-currency" inputmode="numeric" placeholder="其他服務金額（選填）"></div>
 		</div>
+					<div style="background:#FDF3F3; border-left:4px solid #D4A5A5; border-radius:12px; padding:12px 14px; margin-top:14px; font-size:12.5px; line-height:1.75; color:#5A4040;">
+				<b>※ 費用說明（依契約第 14 條 費用明確性原則）</b><br>
+				1. 服務費用依本次勾選之項目，按店家公告收費標準或雙方另行約定金額計算。<br>
+				2. 店家應於服務前報價，經您同意後始得實施。<br>
+				3. 收費均開立憑證；逾時接回、攻擊行為衍生費用依契約第 12、24 條辦理。
+			</div>
+<div id="paymentSection" style="display:none;">
 		<div class="card">
 			<div class="payHeader">
 				<div class="sectionTitle" style="margin:0">💳 支付方式（選填）</div>
@@ -1114,6 +1124,7 @@
 				<div></div>
 			</div>
 			<div class="subText" style="margin-top:10px;color:var(--text);font-weight:800">💡 履約保障：預收費用總額逾 1 萬元以上者，超過部分應提供至少 1 年履約保障</div>
+		</div>
 		</div>
 		<div class="card">
 			<div class="sectionTitle">📌 其他約定事項</div>
@@ -1158,7 +1169,7 @@
 		</div>
 	</div>
 	<script>
-		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNbIoDHl-MN-6-eqNpC-8NYhIKKayFLAzRrmsiMXa-_1nOAdjl5DthB6ZGBFQXOVTz7A/exec";
+		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx8-dY_V8hO52odEDOO9o8AG1g87qkNCU042zgyu2Tlxq73_LyhsHuMcb4gnz24ia0Lg/exec";
 		const STORE_VET = { name: "臻愛一生寵物綜合醫療動物醫院", phone: "07-3430017", address: "高雄市左營區華夏路1062號" };
 		let signatureDataUrl = "",
 			isSubmitting = false,
@@ -1325,6 +1336,73 @@
 				e = document.getElementById("payAmountEpay"),
 				pt = document.getElementById("payTotalText"); const total = parseCurrency(c?.value) + parseCurrency(t?.value) + parseCurrency(e?.value); if (pt) pt.textContent = formatCurrencyNumber(total) }
 
+		// ===== 送出後的 PDF 儲存／分享 =====
+		let __lastPdfB64 = "";
+		function renderPdfActions(res, petName) {
+			__lastPdfB64 = (res && res.pdfBase64) || "";
+			const old = document.getElementById('pdfActions');
+			if (old) old.remove();
+			const wrap = document.createElement('div');
+			wrap.id = 'pdfActions';
+			wrap.style.cssText = 'margin:14px 0; padding:12px; border:1px solid #E6D5C3; border-radius:14px; background:#FDF8F2; text-align:center;';
+			let html = '';
+			if (res && res.emailSent === false) {
+				html += '<div style="font-size:12.5px;color:#C06B6B;margin-bottom:8px;line-height:1.5;">⚠️ Email 寄送失敗，請用下面按鈕把合約存到自己的手機／LINE</div>';
+			}
+			if (__lastPdfB64) {
+				html += '<div style="font-size:12.5px;color:#5A4040;margin-bottom:8px;">📄 合約已產生，可存到自己的手機或 LINE：</div>'
+					+ '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">'
+					+ '<button type="button" id="pdfShareBtn" style="padding:10px 16px;border:none;border-radius:999px;background:#06C755;color:#fff;font-size:14px;cursor:pointer;width:auto;">📤 儲存 / 傳到 LINE</button>'
+					+ '<button type="button" id="pdfDownloadBtn" style="padding:10px 16px;border:none;border-radius:999px;background:#B08968;color:#fff;font-size:14px;cursor:pointer;width:auto;">⬇️ 下載 PDF</button>'
+					+ '</div>';
+			} else {
+				html += '<div style="font-size:12.5px;color:#9B7A7A;">合約已儲存於店家系統。</div>';
+			}
+			wrap.innerHTML = html;
+			const target = document.getElementById('msg');
+			if (target && target.parentNode) target.parentNode.insertBefore(wrap, target.nextSibling);
+			else document.body.appendChild(wrap);
+			const sb = document.getElementById('pdfShareBtn');
+			if (sb) sb.onclick = () => sharePdfFile(petName);
+			const db = document.getElementById('pdfDownloadBtn');
+			if (db) db.onclick = () => downloadPdfFile(petName);
+		}
+		function pdfBlobFromB64() {
+			const bin = atob(__lastPdfB64);
+			const arr = new Uint8Array(bin.length);
+			for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+			return new Blob([arr], { type: 'application/pdf' });
+		}
+		function pdfFileName(petName) {
+			const d = new Date();
+			const p2 = n => String(n).padStart(2, '0');
+			return '寵湯契約_' + (petName || '') + '_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '.pdf';
+		}
+		async function sharePdfFile(petName) {
+			if (!__lastPdfB64) return;
+			try {
+				const blob = pdfBlobFromB64();
+				const file = new File([blob], pdfFileName(petName), { type: 'application/pdf' });
+				if (navigator.canShare && navigator.canShare({ files: [file] })) {
+					await navigator.share({ files: [file], title: '寵物美容服務契約' });
+					return;
+				}
+				downloadPdfFile(petName);
+			} catch (e) {
+				if (e && e.name === 'AbortError') return;
+				downloadPdfFile(petName);
+			}
+		}
+		function downloadPdfFile(petName) {
+			if (!__lastPdfB64) return;
+			try {
+				const url = URL.createObjectURL(pdfBlobFromB64());
+				const a = document.createElement('a');
+				a.href = url; a.download = pdfFileName(petName);
+				document.body.appendChild(a); a.click(); a.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 5000);
+			} catch (e) { showToast('下載失敗，請聯絡店家'); }
+		}
 		function showSuccessAnimation() { for (let i = 0; i < 50; i++) { const c = document.createElement('div');
 				c.className = 'confetti';
 				c.style.left = Math.random() * 100 + '%';
@@ -1574,6 +1652,8 @@ if (ownerEmailVal !== "") {
       sb.textContent = "✅ 送出成功！" } 
     if (msg) { msg.textContent = "✅ 資料已成功送出！\n📧 副本已寄送至您的信箱！";
       msg.style.color = "#5A9B7A" } 
+    // 📄 讓客人自己存一份 PDF（私人檔案，改用本機分享）
+    try { renderPdfActions(gasJson, petNameVal); } catch (e) { console.log(e); }
     showNextPetDialog(petNameVal, data.petType);
     setTimeout(() => { if (sb) { sb.classList.remove('btn-success');
         sb.disabled = false;
