@@ -777,11 +777,11 @@
 
 第 二十三 條（飼主誠實告知義務） 甲方應據實告知寵物之健康狀況、病史、用藥情形、個性傾向（如是否會咬人、攻擊性）及其他可能影響美容服務進行之事項。若因甲方隱瞞、遺漏或未即時告知，致乙方於合理專業注意範圍內仍無法預防損害者，經相關單位認定乙方無疏失，乙方不負賠償責任。
 
-第 二十四 條（寵物攻擊行為處理） 美容過程中若寵物因緊張、疼痛或其他原因攻擊乙方人員，或導致乙方設備、物品損壞，甲方應負擔乙方人員之醫療費用及設備維修費用。乙方並得立即停止服務，已產生之服務費用不予退還。
+第 二十四 條（寵物攻擊行為處理） 美容過程中若寵物因緊張、疼痛或其他原因攻擊乙方人員，或導致乙方設備、物品損壞，甲方應負擔乙方人員之醫療費用及設備維修費用。乙方並得立即停止服務，就已實際完成之服務部分，其費用不予退還。
 
-第 二十五 條（預約取消與遲到） 甲方取消預約應於約定時間前24小時通知。未於24小時前通知者，乙方得收取該次預約服務費用之50%作為違約金。甲方遲到超過15分鐘者，乙方得順延服務或取消預約，已產生之費用不予退還。
+第 二十五 條（預約取消與遲到） 甲方取消預約應於約定時間前24小時通知。未於24小時前通知者，乙方得酌收行政處理費新臺幣貳佰元；如甲方已支付訂金，訂金不予退還。甲方遲到超過15分鐘者，乙方得順延服務或取消預約，已產生之費用不予退還。
 
-第 二十六 條（高齡與特殊健康狀況寵物） 甲方如為高齡寵物（7歲以上犬貓）、或有心臟病、癲癇、氣管塌陷等病史，或健康狀況經乙方評估有風險者，乙方保留拒絕服務或調整服務方式之權利。若甲方堅持服務，須簽署風險同意書；服務過程中因寵物原有疾病或自然老化所引發之意外，經認定非乙方人為疏失者，乙方不負賠償責任。
+第 二十六 條（高齡與特殊健康狀況寵物） 甲方如為高齡寵物（7歲以上犬貓）、或有心臟病、癲癇、氣管塌陷等病史，或健康狀況經乙方評估有風險者，乙方保留拒絕服務或調整服務方式之權利。若甲方堅持服務，乙方得要求甲方簽署風險同意書；甲方拒絕簽署時，乙方得拒絕提供服務；服務過程中因寵物原有疾病或自然老化所引發之意外，經認定非乙方人為疏失者，乙方不負賠償責任。
 
 ----------------------------------------------------------------------
 立契約書人
@@ -800,8 +800,12 @@
 				</div>
 			</div>
 			<div class="checkRow">
+				<input id="reviewAgreed" type="checkbox">
+				<label for="reviewAgreed">本人已於簽署前取得本契約全文並完成審閱（依契約第一條，審閱期至少一日）</label>
+			</div>
+			<div class="checkRow">
 				<input id="agree" type="checkbox">
-				<label for="agree">我已完整閱讀並同意上述契約內容</label>
+				<label for="agree">我已完整閱讀並同意上述契約內容，並了解本契約適用於本人日後於本店之所有美容服務</label>
 			</div>
 			<div id="contractHint" class="contract-hint">📜 請將契約內容滾動到底部，即可勾選同意</div>
 			<details class="privacy-note" style="margin-top:10px; border:1px solid #E6D5C3; border-radius:12px; padding:10px 12px; background:#FDF8F2;">
@@ -1169,7 +1173,7 @@
 		</div>
 	</div>
 	<script>
-		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx8-dY_V8hO52odEDOO9o8AG1g87qkNCU042zgyu2Tlxq73_LyhsHuMcb4gnz24ia0Lg/exec";
+		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxE3FRb7156EMDArRGHobqC186uygN6dKxVk8w22SYzLtcHcUIe-Gzb5BUF1bqmiXpsAQ/exec";
 		const STORE_VET = { name: "臻愛一生寵物綜合醫療動物醫院", phone: "07-3430017", address: "高雄市左營區華夏路1062號" };
 		let signatureDataUrl = "",
 			isSubmitting = false,
@@ -1265,16 +1269,31 @@
 
 		function markErrorStyle(f) { f?.classList.add('input-error') }
 
-		function setupContractScrollLock() { const card = document.querySelector('.contractScrollCard'); const cb = document.getElementById('agree'); const hint = document.getElementById('contractHint'); if (!card || !cb) return; if (hasReadContract) { cb.disabled = false; if (hint) { hint.innerHTML = '✓ 已閱讀完畢，可勾選同意';
-					hint.classList.add('success') } return } cb.disabled = true;
-			cb.checked = false; if (hint) { hint.innerHTML = '📜 請將契約內容滾動到底部，即可勾選同意';
-				hint.classList.remove('success') }
-
-			function checkScroll() { if (card.scrollTop + card.clientHeight >= card.scrollHeight - 10) { cb.disabled = false;
+		function setupContractScrollLock() {
+			const card = document.querySelector('.contractScrollCard');
+			const cbs = [document.getElementById('agree'), document.getElementById('reviewAgreed')].filter(Boolean);
+			const hint = document.getElementById('contractHint');
+			if (!card || !cbs.length) return;
+			const setState = (on) => {
+				cbs.forEach(cb => { cb.disabled = !on; if (!on) cb.checked = false; });
+				if (hint) {
+					hint.innerHTML = on ? '✓ 已閱讀完畢，可勾選同意' : '📜 請將契約內容滾動到底部，即可勾選同意';
+					hint.classList.toggle('success', on);
+				}
+			};
+			if (hasReadContract) { setState(true); return }
+			setState(false);
+			const checkScroll = () => {
+				if (card.scrollTop + card.clientHeight >= card.scrollHeight - 10) {
 					card.removeEventListener('scroll', checkScroll);
-					hasReadContract = true; if (hint) { hint.innerHTML = '✓ 已閱讀完畢，可勾選同意';
-						hint.classList.add('success') } autoSave() } } card.addEventListener('scroll', checkScroll);
-			checkScroll() }
+					hasReadContract = true;
+					setState(true);
+					autoSave();
+				}
+			};
+			card.addEventListener('scroll', checkScroll);
+			checkScroll();
+		}
 
 		function clearPetOnlyFields() { document.getElementById('petName').value = '';
 			document.getElementById('petBreed').value = '';
@@ -1539,6 +1558,8 @@
   } 
   
   try { 
+    const review = document.getElementById("reviewAgreed");
+    if (!review || !review.checked) { setError("請先勾選「已完成契約審閱」", review); return }
     if (!agree || !agree.checked) { setError("請先勾選同意契約內容", agree); return } 
     if (!signatureDataUrl) { setError("請先完成簽名"); return } 
     setStep("🔍 正在驗證簽名..."); 
