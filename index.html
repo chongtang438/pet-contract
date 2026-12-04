@@ -801,6 +801,18 @@
 				<label for="agree">我已完整閱讀並同意上述契約內容</label>
 			</div>
 			<div id="contractHint" class="contract-hint">📜 請將契約內容滾動到底部，即可勾選同意</div>
+			<details class="privacy-note" style="margin-top:10px; border:1px solid #E6D5C3; border-radius:12px; padding:10px 12px; background:#FDF8F2;">
+				<summary style="cursor:pointer; font-size:13px; font-weight:700; color:#6B4F4F;">🔒 個人資料蒐集、處理及利用告知（點開詳閱）</summary>
+				<div style="font-size:13px; line-height:1.7; color:#5A4040; margin-top:8px;">
+					<b>一、蒐集者</b>：寵湯寵物澡堂（統一編號 92117843，高雄市左營區重信路438號）。<br>
+					<b>二、蒐集目的</b>：寵物美容／住宿服務契約之訂定、履行、聯絡、醫療緊急處理及帳務管理（代號 090 消費者保護、040 行銷、063 非公務機關依法定義務）。<br>
+					<b>三、蒐集之資料類別</b>：姓名、身分證字號、電話、地址、Email、緊急聯絡人、寵物資料、健康狀況、簽名影像。<br>
+					<b>四、利用期間、地區、對象及方式</b>：自填寫日起至契約履行完畢後 5 年內，於中華民國境內，由本店及提供系統服務之雲端業者（Google Workspace／Apps Script）以電子方式處理及利用，不用於與前述目的無關之用途。<br>
+					<b>五、您的權利</b>：得依個人資料保護法第 3 條，向本店請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用或刪除。聯絡方式：電話 07-0000000（或現場洽詢）。<br>
+					<b>六、不提供之影響</b>：若拒絕提供必要資料，本店將無法完成契約訂定與提供服務。<br>
+					<b>七、本機裝置暫存</b>：送出後本頁會自動清除裝置上的身分證字號、地址與簽名影像，僅保留送出筆數。
+				</div>
+			</details>
 		</div>
 		<div class="progress-container">
 			<div class="progress-bar">
@@ -1138,7 +1150,7 @@
 			<div style="background:white;width:100%;max-width:500px;border-radius:28px;padding:24px 20px 20px;box-shadow:0 20px 40px rgba(0,0,0,0.2)">
 				<h3 style="color:#D4A5A5;text-align:center;margin:0 0 8px">✍️ 電子簽署區域</h3>
 				<p style="color:#9B7A7A;text-align:center;font-size:13px;margin:0 0 16px">請在此處簽名</p>
-				<p style="color:#9B7A7A;text-align:center;font-size:11px;margin:0 0 8px">（建議您保持手機直立簽名即可，不需旋轉手機）</p>
+				<p style="color:#9B7A7A;text-align:center;font-size:12.5px;margin:0 0 8px">（建議您保持手機直立簽名即可，不需旋轉手機）</p>
 				<div style="background:#FDF6F6;border-radius:16px;padding:12px"><canvas id="modalSig" width="500" height="280" style="width:100%;height:auto;border:1.5px solid #E8C5C5;border-radius:12px;background:white;touch-action:none;display:block"></canvas></div>
 				<div style="display:flex;gap:10px;margin-top:20px"><button id="clearModalSig" type="button" style="flex:1;padding:14px;border:none;border-radius:40px;background:#F0D8D8;color:#5A4040;font-weight:600">清除</button><button id="confirmModalSig" type="button" style="flex:1;padding:14px;border:none;border-radius:40px;background:#D4A5A5;color:white;font-weight:600">確認簽名</button></div>
 				<button id="closeModal" type="button" style="margin-top:16px;width:100%;padding:10px;border:none;background:none;color:#9B7A7A;font-size:14px;font-weight:600">取消</button>
@@ -1343,6 +1355,8 @@
 				showToast('請填寫下一隻寵物資料並簽名') });
 			nnn.addEventListener('click', () => { d.style.display = 'none';
 				clearAllData();
+				try { localStorage.removeItem('petGroomingFormData'); } catch (e) {}
+				submittedCount = 0; updateSentCounter();
 				showToast('🎉 所有寵物契約已完成！感謝您'); const m = document.getElementById('msg'); if (m) { m.textContent = '✅ 所有寵物契約已送出完成！';
 					m.style.color = '#5A9B7A';
 					setTimeout(() => { if (m.textContent === '✅ 所有寵物契約已送出完成！') m.textContent = '' }, 5000) } });
@@ -1546,10 +1560,10 @@ if (ownerEmailVal !== "") {
     if (!gasRes.ok || !gasJson.ok) throw new Error(gasJson.error || "送出失敗");
     submittedCount++;
     updateSentCounter(); 
-    const saved = localStorage.getItem('petGroomingFormData'); 
-    if (saved) { try { const fd = JSON.parse(saved);
-        fd.submittedCount = submittedCount;
-        localStorage.setItem('petGroomingFormData', JSON.stringify(fd)) } catch (e) {} } 
+    // 🔒 送出成功後，清掉本機暫存中的個資與簽名（只留計數）
+    try {
+        localStorage.setItem('petGroomingFormData', JSON.stringify({ submittedCount: submittedCount, lastSubmittedAt: new Date().toISOString() }));
+    } catch (e) {} 
     showSuccessAnimation(); 
     if (sb) { sb.classList.remove('btn-submitting');
       sb.classList.add('btn-success');
