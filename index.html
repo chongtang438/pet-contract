@@ -5,7 +5,6 @@
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 	<title>寵湯寵物澡堂 - 寵物美容服務定型化契約</title>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 	<style>
 		@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800&display=swap');
 
@@ -672,7 +671,10 @@
 			<div class="sectionTitle">📜 契約內容（請完整閱讀）</div>
 			<div class="contractScrollCard">
 				<div class="contractBox">
-					<pre id="contractText">為保障毛孩的安全與您的權益，
+					<div style="position:absolute; left:-9999px; top:0; height:0; overflow:hidden;" aria-hidden="true">
+				<label>網站（請勿填寫）<input type="text" id="hpWebsite" name="hpWebsite" tabindex="-1" autocomplete="off"></label>
+			</div>
+			<pre id="contractText">為保障毛孩的安全與您的權益，
 本店採用犬、貓美容服務定型化契約。
 請您於簽署前詳閱契約內容，
 了解雙方之權利義務及相關服務事項。
@@ -1173,7 +1175,7 @@
 		</div>
 	</div>
 	<script>
-		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHlD-zpmwkswlYN1Xi9e362YtO6CfPGz5TQMs5GfCmoI6R-avuZkfD-j_jhdok3lzxcw/exec";
+		const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7tys_-BGpuHmnQuzkpjkpH3flPkEA_c0nRX9cPlv5OHzKCi6eMFHqBdZMzWGQmgIhtA/exec";
 		const STORE_VET = { name: "臻愛一生寵物綜合醫療動物醫院", phone: "07-3430017", address: "高雄市左營區華夏路1062號" };
 		let signatureDataUrl = "",
 			isSubmitting = false,
@@ -1423,6 +1425,25 @@
 				setTimeout(() => URL.revokeObjectURL(url), 5000);
 			} catch (e) { showToast('下載失敗，請聯絡店家'); }
 		}
+		// ===== 格式驗證 =====
+		function isValidPhone(v) {
+			const t = String(v || '').replace(/[\s\-()]/g, '');
+			return /^09\d{8}$/.test(t) || /^0\d{8,9}$/.test(t);
+		}
+		function isValidIdNo(v) {
+			const t = String(v || '').toUpperCase().trim();
+			if (!/^[A-Z][12]\d{8}$/.test(t)) return false;
+			const map = { A:10,B:11,C:12,D:13,E:14,F:15,G:16,H:17,I:34,J:18,K:19,L:20,M:21,N:22,O:35,P:23,Q:24,R:25,S:26,T:27,U:28,V:29,W:32,X:30,Y:31,Z:33 };
+			const code = map[t[0]];
+			const n = code.toString().split('').map(Number);
+			let sum = n[0] * 1 + n[1] * 9;
+			for (let i = 0; i < 8; i++) sum += Number(t[i + 1]) * (8 - i);
+			sum += Number(t[9]) * 1;
+			return sum % 10 === 0;
+		}
+		function isValidEmail2(v) {
+			return v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
+		}
 		function showSuccessAnimation() { for (let i = 0; i < 50; i++) { const c = document.createElement('div');
 				c.className = 'confetti';
 				c.style.left = Math.random() * 100 + '%';
@@ -1446,7 +1467,8 @@
 			setTimeout(() => t.remove(), 5000) }
 
 		function showNextPetDialog(pn, pt) { const d = document.getElementById('nextPetDialog'); const ti = pt === '犬' ? '🐕' : '🐈';
-			document.getElementById('dialogTitle').innerHTML = `✅ ${ti} ${pn} 已成功送出！`;
+			const __esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+			document.getElementById('dialogTitle').innerHTML = `✅ ${ti} ${__esc(pn)} 已成功送出！`;
 			document.getElementById('dialogMessage').innerHTML = '請問還有下一隻寵物要填寫嗎？<br>（飼主資料已保留，可直接填寫下一隻）'; const hn = document.getElementById('dialogHasNext'),
 				nn = document.getElementById('dialogNoNext'); const nhn = hn.cloneNode(true),
 				nnn = nn.cloneNode(true);
@@ -1560,6 +1582,16 @@
   try { 
     const review = document.getElementById("reviewAgreed");
     if (!review || !review.checked) { setError("請先勾選「已完成契約審閱」", review); return }
+
+    // ===== 格式驗證 =====
+    const __phoneEl = document.getElementById('ownerPhone');
+    if (!isValidPhone(__phoneEl?.value)) { setError("電話格式不正確（手機請填 09xxxxxxxx，市話請填含區碼）", __phoneEl); return }
+    const __idEl = document.getElementById('ownerIdNo');
+    if (__idEl && String(__idEl.value || '').trim() !== '' && !isValidIdNo(__idEl.value)) { setError("身分證字號格式或檢查碼不正確，請再確認", __idEl); return }
+    const __mailEl = document.getElementById('ownerEmail');
+    if (__mailEl && !isValidEmail2(__mailEl.value)) { setError("Email 格式不正確（沒有填可以留空）", __mailEl); return }
+    const __ePhoneEl = document.getElementById('emergencyPhone');
+    if (__ePhoneEl && String(__ePhoneEl.value || '').trim() !== '' && !isValidPhone(__ePhoneEl.value)) { setError("緊急聯絡人電話格式不正確", __ePhoneEl); return }
     if (!agree || !agree.checked) { setError("請先勾選同意契約內容", agree); return } 
     if (!signatureDataUrl) { setError("請先完成簽名"); return } 
     setStep("🔍 正在驗證簽名..."); 
@@ -1653,7 +1685,8 @@ if (ownerEmailVal !== "") {
     setStep("📤 正在上傳資料到系統..."); 
     const contractTextValue = document.getElementById("contractText")?.textContent || ""; 
     const textMsg = `【犬貓美容契約簽署資料】\n甲方：${data.ownerName}\n電話：${data.ownerPhone}\n寵物：${data.petName}（${data.petBreed}）\n簽署日期：${data.signDate}`; 
-    const payload = { data, signatureDataUrl, line: { userId: "", displayName: "" }, contractText: contractTextValue, textMsg }; 
+    const __hpEl = document.getElementById('hpWebsite');
+    const payload = { data, signatureDataUrl, line: { userId: "", displayName: "" }, contractText: contractTextValue, textMsg, hp: __hpEl ? __hpEl.value : "" }; 
     const controller = new AbortController(); 
     const timeoutId = setTimeout(() => controller.abort(), 90000); 
     const gasRes = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(payload), signal: controller.signal });
